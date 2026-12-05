@@ -70,6 +70,39 @@ int main() {
     require(execution.state.registers[1] == 12, "interpreter ADD");
     require(execution.state.halted, "interpreter return");
 
+    // MOVK updates one halfword without disturbing the rest of the register.
+    ir::Function movk_function;
+    movk_function.guest_address = 0x2100;
+    ir::BasicBlock movk_block;
+    movk_block.guest_address = 0x2100;
+    movk_block.operations = {
+        {ir::Opcode::MoveWideZero, 0x2100, 0, std::nullopt, 0x1234, 0, 64},
+        {ir::Opcode::MoveWideKeep, 0x2104, 0, std::nullopt, 0xABCD, 0, 64, ir::BranchTest::Flags, 16},
+        {ir::Opcode::Return, 0x2108}
+    };
+    movk_function.blocks.push_back(movk_block);
+    const auto movk_result = ir::Interpreter{}.run(movk_function, guest_memory);
+    require(movk_result.success && movk_result.state.registers[0] == 0xABCD1234,
+            "interpreter MOVK");
+
+    // Checked little-endian 32-bit store/load roundtrip.
+    ir::Function memory_function;
+    memory_function.guest_address = 0x2200;
+    ir::BasicBlock memory_block;
+    memory_block.guest_address = 0x2200;
+    memory_block.operations = {
+        {ir::Opcode::MoveWideZero, 0x2200, 0, std::nullopt, 0x12345678, 0, 64},
+        {ir::Opcode::Store, 0x2204, 0, 1, 16, 0, 32},
+        {ir::Opcode::Load, 0x2208, 2, 1, 16, 0, 32},
+        {ir::Opcode::Return, 0x220C}
+    };
+    memory_function.blocks.push_back(memory_block);
+    ir::MachineState memory_state;
+    memory_state.registers[1] = 32;
+    const auto memory_result = ir::Interpreter{}.run(memory_function, guest_memory, memory_state);
+    require(memory_result.success && memory_result.state.registers[2] == 0x12345678,
+            "interpreter memory roundtrip");
+
     // A branch loop must stop at the caller-provided instruction budget.
     ir::Function loop;
     loop.guest_address = 0x3000;

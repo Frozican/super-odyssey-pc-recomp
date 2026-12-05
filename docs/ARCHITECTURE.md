@@ -15,7 +15,7 @@ The project separates guest-code analysis from host platform services. The core 
 
 - Arithmetic operations wrap to their declared 32- or 64-bit width.
 - Register 31 is treated as the zero register for ordinary data operations; ADD/SUB immediate use it as the stack pointer in the base/destination position.
-- MOVZ writes a shifted immediate. MOVK is retained in the IR but currently rejected by the interpreter until its halfword shift is represented explicitly.
+- MOVZ writes a shifted immediate. MOVK replaces the selected 16-bit halfword and preserves all other destination bits.
 - Loads and stores use the byte width decoded from the instruction's size field and perform checked little-endian memory access.
 - CBZ/CBNZ test the selected register and branch to the absolute guest destination.
 - Direct B transfers to an analyzed block. RET halts the harness.
@@ -52,7 +52,7 @@ These are still interface contracts. Concrete OS, graphics, audio, input and ker
 
 ## Next engineering stages
 
-1. Complete MOVK shift metadata and add NZCV flag semantics.
+1. Add NZCV flag semantics and B.cond evaluation.
 2. Add call/return state and broader AArch64 decoding.
 3. Add function discovery and relocation/symbol metadata.
 4. Implement a larger deterministic guest-memory/runtime test harness.

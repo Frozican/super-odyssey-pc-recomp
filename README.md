@@ -18,7 +18,7 @@ An independent C++20 research project exploring a native desktop runtime and sta
 - Linear instruction listing with guest addresses.
 - Basic control-flow graph construction with direct branch targets and fallthrough edges.
 - Typed IR lowering with explicit branch-test kinds (NZCV, zero, non-zero) and memory access widths.
-- A deterministic IR interpreter for a deliberately limited subset: arithmetic, address/materialization operations, loads/stores, direct branches, CBZ/CBNZ and returns.
+- A deterministic IR interpreter for a deliberately limited subset: arithmetic, MOVZ/MOVK, address materialization, checked loads/stores, direct branches, CBZ/CBNZ and returns.
 - Bounded guest-memory accesses and an instruction budget that stops runaway control flow.
 - Cross-platform CI and a GitHub Pages project site.
 

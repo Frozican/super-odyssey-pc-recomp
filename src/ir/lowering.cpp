@@ -19,6 +19,7 @@ Operation lower_instruction(const recompiler::Instruction& instruction) {
     out.immediate = instruction.immediate;
     out.condition = instruction.condition;
     out.width_bits = width_of(instruction);
+    out.shift = instruction.shift;
     switch (instruction.operation) {
         case R::Nop: out.opcode = Opcode::Nop; break;
         case R::AddImmediate:

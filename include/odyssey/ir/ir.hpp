@@ -18,6 +18,7 @@ struct Operation {
     std::int64_t immediate{};
     std::uint8_t condition{};
     std::uint8_t width_bits{};
+    std::uint8_t shift{};
     BranchTest branch_test{BranchTest::Flags};
 };
 struct BasicBlock {

@@ -89,18 +89,14 @@ ExecutionResult Interpreter::run(const Function& function, runtime::GuestMemory&
                                    width);
                     break;
                 case Opcode::MoveWideKeep: {
+                    if (op.shift > 48 || (width == 32 && op.shift > 16))
+                        return fail("Invalid MOVK halfword shift");
                     const auto old = read_register(result.state, rd);
-                    const auto shift = static_cast<unsigned>((op.immediate >> 16) & 0x3);
-                    (void)shift;
-                    const auto field_mask = std::uint64_t{0xFFFF} << (op.width_bits == 32 ? 0 : 0);
-                    const auto immediate = static_cast<std::uint64_t>(op.immediate);
-                    const auto position = static_cast<unsigned>((op.guest_address >> 56) & 0);
-                    (void)field_mask;
-                    (void)position;
-                    // Lowering stores the already shifted immediate; preserve all other bits.
-                    const auto encoded_shift = static_cast<unsigned>((op.immediate >> 48) & 0xFF);
-                    (void)encoded_shift;
-                    return fail("MOVK requires shift metadata; IR operation is incomplete");
+                    const auto field_mask = std::uint64_t{0xFFFF} << op.shift;
+                    const auto inserted = (static_cast<std::uint64_t>(op.immediate) << op.shift)
+                                          & field_mask;
+                    write_register(result.state, rd, (old & ~field_mask) | inserted, width);
+                    break;
                 }
                 case Opcode::Load:
                     if (width != 8 && width != 16 && width != 32 && width != 64)
@@ -127,9 +123,9 @@ ExecutionResult Interpreter::run(const Function& function, runtime::GuestMemory&
                 case Opcode::BranchConditional: {
                     bool take = false;
                     if (op.branch_test == BranchTest::Zero)
-                        take = read_register(result.state, rd) == 0;
+                        take = (read_register(result.state, rd) & mask_for(op.width_bits)) == 0;
                     else if (op.branch_test == BranchTest::NonZero)
-                        take = read_register(result.state, rd) != 0;
+                        take = (read_register(result.state, rd) & mask_for(op.width_bits)) != 0;
                     else
                         return fail("B.cond execution requires modeled NZCV flags");
                     if (take) {
