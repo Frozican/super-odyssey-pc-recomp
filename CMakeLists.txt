@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(SuperOdysseyPCRecomp VERSION 0.1.0 LANGUAGES CXX)
+project(SuperOdysseyPCRecomp VERSION 0.2.0 LANGUAGES CXX)
 
 option(ODYSSEY_BUILD_TESTS "Build unit tests" ON)
 set(CMAKE_CXX_STANDARD 20)
@@ -10,6 +10,7 @@ add_library(odyssey_core
     src/core/binary_image.cpp
     src/recompiler/aarch64_decoder.cpp
     src/recompiler/analyzer.cpp
+    src/recompiler/control_flow_graph.cpp
 )
 target_include_directories(odyssey_core PUBLIC include)
 target_compile_features(odyssey_core PUBLIC cxx_std_20)

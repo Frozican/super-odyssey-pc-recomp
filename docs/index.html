@@ -3,37 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131d">
-  <meta name="description" content="Independent C++ research project exploring native recompilation for desktop platforms.">
+  <meta name="theme-color" content="#090914">
+  <meta name="description" content="An independent C++20 research project exploring static recompilation and a native desktop runtime.">
   <title>Super Odyssey PC Recomp</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top"><a class="brand" href="#">SO<span>·</span>RECOMP</a><a href="https://github.com/Frozican/super-odyssey-pc-recomp">GitHub ↗</a></header>
+  <header class="topbar"><a class="brand" href="#">ODYSSEY <span>RECOMP</span></a><nav><a href="#technology">Technology</a><a href="#roadmap">Roadmap</a><a href="https://github.com/Frozican/super-odyssey-pc-recomp">GitHub ↗</a></nav></header>
   <main>
     <section class="hero">
-      <p class="eyebrow">INDEPENDENT RESEARCH PROJECT · C++20</p>
+      <p class="eyebrow">INDEPENDENT C++20 RESEARCH PROJECT</p>
       <h1>From console code<br><span>to native desktop.</span></h1>
-      <p class="lead">An independent exploration of static recompilation, runtime compatibility and native graphics for Windows and Linux.</p>
-      <div class="actions"><a class="primary" href="https://github.com/Frozican/super-odyssey-pc-recomp">View source code ↗</a><a class="secondary" href="#roadmap">Explore roadmap</a></div>
-      <p class="notice">Early development · Not a playable game or finished converter</p>
+      <p class="lead">A ground-up exploration of static recompilation, guest execution and cross-platform runtime architecture.</p>
+      <div class="actions"><a class="primary" href="https://github.com/Frozican/super-odyssey-pc-recomp">Explore the source</a><a class="secondary" href="#roadmap">View roadmap</a></div>
+      <div class="status"><i></i> Experimental foundation · Windows + Linux</div>
     </section>
-    <section class="stats">
-      <div><b>C++20</b><small>Core language</small></div><div><b>Windows + Linux</b><small>Desktop targets</small></div><div><b>Vulkan</b><small>Planned graphics API</small></div>
-    </section>
-    <section class="section"><p class="eyebrow">THE ARCHITECTURE</p><h2>Built in layers.</h2><div class="cards">
-      <article><i>01</i><h3>Recompiler</h3><p>Instruction decoding, analysis and an intermediate representation for AArch64 code.</p></article>
-      <article><i>02</i><h3>Runtime</h3><p>A native execution layer with clear boundaries between guest behavior and host systems.</p></article>
-      <article><i>03</i><h3>Compatibility</h3><p>Separate interfaces for kernel services, graphics, audio, input and platform integration.</p></article>
+    <section id="technology" class="section"><p class="eyebrow">THE FOUNDATION</p><h2>Small pieces. Clear boundaries.</h2><div class="cards">
+      <article><b>01 / RECOMPILER</b><h3>AArch64 analysis</h3><p>Instruction decoding, guest addresses and an early control-flow graph for supported code paths.</p></article>
+      <article><b>02 / RUNTIME</b><h3>Guest environment</h3><p>Separate contracts for memory, IPC and runtime lifecycle, designed to keep host details out of guest logic.</p></article>
+      <article><b>03 / HOST SYSTEMS</b><h3>Desktop backends</h3><p>Planned platform, input, audio and graphics layers with Windows and Linux in mind.</p></article>
     </div></section>
-    <section class="section" id="roadmap"><p class="eyebrow">DEVELOPMENT PLAN</p><h2>One milestone at a time.</h2><ol class="roadmap">
-      <li class="done"><span>01</span><div><b>Project foundation</b><p>CMake, portable C++ core, CI and documentation site.</p></div><em>In progress</em></li>
-      <li><span>02</span><div><b>Binary analysis</b><p>Image abstraction, instruction decoder and control-flow analysis.</p></div><em>Planned</em></li>
-      <li><span>03</span><div><b>Intermediate representation</b><p>Typed operations, registers, blocks and validation.</p></div><em>Planned</em></li>
-      <li><span>04</span><div><b>Runtime foundations</b><p>Memory model, execution dispatch and platform interfaces.</p></div><em>Planned</em></li>
-      <li><span>05</span><div><b>Graphics and audio</b><p>Backend abstractions, shader translation research and audio output.</p></div><em>Planned</em></li>
+    <section id="roadmap" class="section roadmap"><p class="eyebrow">DEVELOPMENT ROADMAP</p><h2>Built in stages.</h2><ol>
+      <li class="done"><span>01</span><div><h3>Project foundation</h3><p>CMake, cross-platform CI, binary image and subsystem contracts.</p></div><em>IN PLACE</em></li>
+      <li class="done"><span>02</span><div><h3>Decoder + control flow</h3><p>Initial AArch64 instruction subset and basic-block graph construction.</p></div><em>IN PLACE</em></li>
+      <li><span>03</span><div><h3>Intermediate representation</h3><p>Lower decoded instructions into typed, testable IR operations.</p></div><em>NEXT</em></li>
+      <li><span>04</span><div><h3>Runtime and host backends</h3><p>Memory model, service stubs, windowing, input, audio and graphics.</p></div><em>PLANNED</em></li>
     </ol></section>
-    <section class="section disclaimer"><h2>Bring your own lawful data.</h2><p>This repository does not distribute game files, console keys, copyrighted assets or proprietary source code. It does not provide DRM circumvention. The current code is a small research foundation and cannot run Super Mario Odyssey.</p></section>
+    <section class="notice"><strong>Research build — not a playable game.</strong><p>No game files, console keys, copyrighted assets or proprietary system components are distributed. The project does not bypass console security or DRM. A legally supplied input image is not enough on its own: executable formats, relocations, services and graphics still need substantial independent implementation.</p></section>
   </main>
-  <footer><span>SUPER ODYSSEY PC RECOMP</span><a href="https://github.com/Frozican/super-odyssey-pc-recomp">GitHub repository ↗</a><small>Independent, unofficial project. Not affiliated with Nintendo.</small></footer>
+  <footer><span>SUPER ODYSSEY PC RECOMP</span><span>Independent project · Open development</span></footer>
 </body></html>
