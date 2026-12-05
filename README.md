@@ -17,22 +17,23 @@ An independent C++20 research project exploring a native desktop runtime and sta
 - AArch64 decoding for NOP, direct/register branches, conditional branches, returns, ADD/SUB immediate, ADR/ADRP, MOVZ/MOVK and unsigned-immediate LDR/STR.
 - Linear instruction listing with guest addresses.
 - Basic control-flow graph construction with direct branch targets and fallthrough edges.
-- First IR lowering pass for the supported instruction subset, preserving register operands, immediates, branch destinations and condition codes.
-- Explicit accounting for instructions that are not yet translatable.
+- Typed IR lowering with explicit branch-test kinds (NZCV, zero, non-zero) and memory access widths.
+- A deterministic IR interpreter for a deliberately limited subset: arithmetic, address/materialization operations, loads/stores, direct branches, CBZ/CBNZ and returns.
+- Bounded guest-memory accesses and an instruction budget that stops runaway control flow.
 - Cross-platform CI and a GitHub Pages project site.
 
-The current output is an inspectable intermediate representation, not native machine code. It does not parse Switch executable containers, translate arbitrary game code, implement Horizon services, or render the game.
+The interpreter is a development/test harness, not a complete AArch64 CPU. It does not yet execute B.cond, calls, arbitrary instructions, Switch executable containers or game services. It is not a playable game, native code generator or complete game runtime. Unsupported behavior returns an explicit error instead of being silently approximated.
 
 ## Project layout
 
 - `include/odyssey/core` — binary image abstraction
 - `include/odyssey/recompiler` — decoder, analyzer and control-flow graph
-- `include/odyssey/ir` — IR model and lowering interface
+- `include/odyssey/ir` — IR model, lowering and interpreter
 - `include/odyssey/runtime` — runtime lifecycle and guest memory
 - `include/odyssey/kernel` — IPC service contracts
 - `include/odyssey/graphics`, `audio`, `input`, `platform` — host subsystem interfaces
-- `src` — current implementation
-- `tests` — decoder, image, CFG and IR lowering tests
+- `src` — implementation
+- `tests` — decoder, image, CFG, lowering and interpreter tests
 - `docs` — architecture documentation and website
 - `.github/workflows` — cross-platform CI and Pages deployment
 
@@ -44,7 +45,7 @@ cmake --build build --config Release
 ctest --test-dir build --output-on-failure
 ```
 
-The CLI prints the decoded control-flow blocks and their lowered IR operations:
+The CLI prints decoded control-flow blocks and lowered IR operations:
 
 ```sh
 ./build/odyssey-recomp path/to/aarch64-image.bin

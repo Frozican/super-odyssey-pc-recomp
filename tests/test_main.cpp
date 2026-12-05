@@ -1,4 +1,5 @@
 #include "odyssey/core/binary_image.hpp"
+#include "odyssey/ir/interpreter.hpp"
 #include "odyssey/ir/lowering.hpp"
 #include "odyssey/recompiler/aarch64_decoder.hpp"
 #include "odyssey/recompiler/analyzer.hpp"
@@ -50,5 +51,35 @@ int main() {
     require(function.blocks[1].operations[0].source_register == 1, "ADD source register");
     require(function.blocks[1].operations[0].immediate == 1, "ADD immediate");
     require(function.blocks[2].operations[0].opcode == ir::Opcode::Return, "RET lowering");
+
+    // Execute a synthetic function: x0 = 5; x1 = x0 + 7; return.
+    ir::Function executable;
+    executable.guest_address = 0x2000;
+    ir::BasicBlock entry;
+    entry.guest_address = 0x2000;
+    entry.operations = {
+        {ir::Opcode::MoveWideZero, 0x2000, 0, std::nullopt, 5, 0, 64},
+        {ir::Opcode::Add, 0x2004, 1, 0, 7, 0, 64},
+        {ir::Opcode::Return, 0x2008}
+    };
+    executable.blocks.push_back(entry);
+    runtime::GuestMemory guest_memory(256);
+    const auto execution = ir::Interpreter{}.run(executable, guest_memory);
+    require(execution.success, "interpreter execution");
+    require(execution.state.registers[0] == 5, "interpreter MOVZ");
+    require(execution.state.registers[1] == 12, "interpreter ADD");
+    require(execution.state.halted, "interpreter return");
+
+    // A branch loop must stop at the caller-provided instruction budget.
+    ir::Function loop;
+    loop.guest_address = 0x3000;
+    ir::BasicBlock loop_block;
+    loop_block.guest_address = 0x3000;
+    loop_block.operations = {{ir::Opcode::Branch, 0x3000, std::nullopt, std::nullopt, 0x3000}};
+    loop.blocks.push_back(loop_block);
+    const auto bounded = ir::Interpreter{}.run(loop, guest_memory, {}, 4);
+    require(!bounded.success && bounded.error.find("budget") != std::string::npos,
+            "interpreter instruction budget");
+
     std::cout << "All tests passed.\n";
 }

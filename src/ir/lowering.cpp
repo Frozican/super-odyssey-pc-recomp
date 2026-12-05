@@ -4,6 +4,12 @@
 namespace odyssey::ir {
 namespace {
 std::uint8_t width_of(const recompiler::Instruction& instruction) {
+    if (instruction.operation == recompiler::Operation::LoadUnsigned ||
+        instruction.operation == recompiler::Operation::StoreUnsigned)
+        return static_cast<std::uint8_t>(8U << instruction.shift);
+    if (instruction.operation == recompiler::Operation::Adr ||
+        instruction.operation == recompiler::Operation::Adrp)
+        return 64;
     return instruction.is_64_bit ? 64 : 32;
 }
 Operation lower_instruction(const recompiler::Instruction& instruction) {
@@ -62,11 +68,16 @@ Operation lower_instruction(const recompiler::Instruction& instruction) {
             out.immediate += static_cast<std::int64_t>(instruction.address);
             break;
         case R::ConditionalBranch:
+            out.opcode = Opcode::BranchConditional;
+            out.branch_test = BranchTest::Flags;
+            out.immediate += static_cast<std::int64_t>(instruction.address);
+            break;
         case R::CompareBranchZero:
         case R::CompareBranchNonZero:
             out.opcode = Opcode::BranchConditional;
-            out.destination_register = instruction.operation == R::ConditionalBranch
-                ? std::nullopt : std::optional<std::uint8_t>{instruction.rd};
+            out.branch_test = instruction.operation == R::CompareBranchZero
+                ? BranchTest::Zero : BranchTest::NonZero;
+            out.destination_register = instruction.rd;
             out.immediate += static_cast<std::int64_t>(instruction.address);
             break;
         case R::BranchLink:

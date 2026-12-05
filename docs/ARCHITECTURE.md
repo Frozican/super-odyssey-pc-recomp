@@ -8,20 +8,23 @@ The project separates guest-code analysis from host platform services. The core 
 2. **AArch64 decoder** — recognizes an explicit subset of integer and control-flow instructions.
 3. **Linear analyzer** — decodes aligned instruction words and assigns guest addresses.
 4. **Control-flow builder** — identifies leaders, splits the instruction stream into basic blocks, and links direct branch targets and fallthrough paths.
-5. **IR lowering** — maps supported decoded instructions into typed IR operations while retaining guest addresses, register operands, immediate values, widths and condition codes.
+5. **IR lowering** — maps decoded instructions into typed IR operations while retaining guest addresses, operands, immediates, widths and branch semantics.
+6. **IR interpreter** — executes a restricted subset against a bounded guest-memory object with a deterministic instruction budget.
 
-## IR lowering semantics
+## Interpreter semantics and current limits
 
-- ADD/SUB immediate retain source and destination registers and apply the encoded optional 12-bit shift to the immediate.
-- ADR resolves its PC-relative offset to an absolute guest address.
-- ADRP resolves its page-relative offset against the current instruction's 4 KiB-aligned page.
-- MOVZ/MOVK retain the shifted 16-bit immediate and destination register. MOVK remains a distinct operation because it preserves other destination-register bits.
-- LDR/STR unsigned-offset operations retain the base register, data register and byte offset.
-- Direct B/BL and conditional branch operations carry absolute guest destinations.
-- BR/BLR retain the target register.
-- Unknown instructions become IR Unknown operations and increment a per-function unsupported count.
+- Arithmetic operations wrap to their declared 32- or 64-bit width.
+- Register 31 is treated as the zero register for ordinary data operations; ADD/SUB immediate use it as the stack pointer in the base/destination position.
+- MOVZ writes a shifted immediate. MOVK is retained in the IR but currently rejected by the interpreter until its halfword shift is represented explicitly.
+- Loads and stores use the byte width decoded from the instruction's size field and perform checked little-endian memory access.
+- CBZ/CBNZ test the selected register and branch to the absolute guest destination.
+- Direct B transfers to an analyzed block. RET halts the harness.
+- B.cond is represented but rejected until NZCV flag production and condition evaluation are implemented.
+- BL/BLR are represented but rejected until call/return state is modeled.
+- Unknown instructions, missing branch targets, ambiguous control flow and out-of-range memory accesses produce explicit errors.
+- The instruction budget prevents accidental infinite loops during tests.
 
-This is a semantic IR representation, not yet an executable interpreter or native code generator. In particular, register state, flags, memory faults, calling conventions and precise CPU side effects are not executed yet.
+This interpreter is a deterministic engineering harness for the currently supported IR, not a full AArch64 implementation or a playable game runtime.
 
 ## Control-flow graph rules
 
@@ -49,10 +52,8 @@ These are still interface contracts. Concrete OS, graphics, audio, input and ker
 
 ## Next engineering stages
 
-1. Expand decoder coverage and add precise flag/condition semantics.
-2. Add an IR verifier and deterministic interpreter for the supported subset.
+1. Complete MOVK shift metadata and add NZCV flag semantics.
+2. Add call/return state and broader AArch64 decoding.
 3. Add function discovery and relocation/symbol metadata.
-4. Implement a small deterministic guest-memory/runtime test harness.
+4. Implement a larger deterministic guest-memory/runtime test harness.
 5. Add concrete desktop platform, input, audio and graphics backends behind the existing interfaces.
-
-Unsupported instructions and services must remain explicit diagnostics; they must never be treated as successfully translated.

@@ -9,6 +9,7 @@ enum class Opcode {
     Nop, Constant, Move, Add, Subtract, Address, MoveWideZero, MoveWideKeep,
     Load, Store, Branch, BranchConditional, Call, CallRegister, Return, Unknown
 };
+enum class BranchTest : std::uint8_t { Flags, Zero, NonZero };
 struct Operation {
     Opcode opcode{Opcode::Unknown};
     std::uint64_t guest_address{};
@@ -17,6 +18,7 @@ struct Operation {
     std::int64_t immediate{};
     std::uint8_t condition{};
     std::uint8_t width_bits{};
+    BranchTest branch_test{BranchTest::Flags};
 };
 struct BasicBlock {
     std::uint64_t guest_address{};
