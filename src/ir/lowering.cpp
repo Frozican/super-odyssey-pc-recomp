@@ -52,7 +52,7 @@ Operation lower_instruction(const recompiler::Instruction& instruction) {
         case R::MoveWideKeep:
             out.opcode = Opcode::MoveWideKeep;
             out.destination_register = instruction.rd;
-            out.immediate <<= instruction.shift;
+            // Keep the 16-bit value unshifted; the IR carries the halfword position separately.
             break;
         case R::LoadUnsigned:
             out.opcode = Opcode::Load;
