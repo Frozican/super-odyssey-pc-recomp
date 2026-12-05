@@ -1,16 +1,22 @@
 #pragma once
+#include "odyssey/recompiler/control_flow_graph.hpp"
 #include <cstdint>
-#include <string>
+#include <optional>
 #include <vector>
 
 namespace odyssey::ir {
-enum class Opcode { Constant, Move, Add, Subtract, Load, Store, Branch, Call, Return, Unknown };
-struct Value { std::uint32_t id{}; };
+enum class Opcode {
+    Nop, Constant, Move, Add, Subtract, Address, MoveWideZero, MoveWideKeep,
+    Load, Store, Branch, BranchConditional, Call, CallRegister, Return, Unknown
+};
 struct Operation {
     Opcode opcode{Opcode::Unknown};
-    std::vector<Value> inputs;
-    Value output{};
+    std::uint64_t guest_address{};
+    std::optional<std::uint8_t> destination_register;
+    std::optional<std::uint8_t> source_register;
     std::int64_t immediate{};
+    std::uint8_t condition{};
+    std::uint8_t width_bits{};
 };
 struct BasicBlock {
     std::uint64_t guest_address{};
@@ -20,5 +26,6 @@ struct BasicBlock {
 struct Function {
     std::uint64_t guest_address{};
     std::vector<BasicBlock> blocks;
+    std::size_t unsupported_instruction_count{};
 };
 }

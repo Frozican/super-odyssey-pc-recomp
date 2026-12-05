@@ -1,4 +1,5 @@
 #include "odyssey/core/binary_image.hpp"
+#include "odyssey/ir/lowering.hpp"
 #include "odyssey/recompiler/aarch64_decoder.hpp"
 #include "odyssey/recompiler/analyzer.hpp"
 #include "odyssey/recompiler/control_flow_graph.hpp"
@@ -31,13 +32,23 @@ int main() {
     require(decoded[1].address == 0x1004, "instruction address");
 
     const std::vector<recompiler::Instruction> flow{
-        decoder.decode(0x54000040, 0x1000), // conditional branch to 0x1008
-        decoder.decode(0xD503201F, 0x1004),
+        decoder.decode(0x54000040, 0x1000),
+        decoder.decode(0x91000420, 0x1004),
         decoder.decode(0xD65F03C0, 0x1008)
     };
     const auto graph = recompiler::ControlFlowBuilder{}.build(flow);
     require(graph.blocks.size() == 3, "CFG block count");
     require(graph.blocks[0].successors.size() == 2, "conditional branch successors");
     require(graph.find_block(0x1008) != nullptr, "CFG block lookup");
+
+    const auto function = ir::LoweringPass{}.lower(flow, graph);
+    require(function.guest_address == 0x1000, "IR function entry");
+    require(function.blocks.size() == 3, "IR block count");
+    require(function.blocks[0].operations[0].opcode == ir::Opcode::BranchConditional, "conditional branch lowering");
+    require(function.blocks[1].operations[0].opcode == ir::Opcode::Add, "ADD lowering");
+    require(function.blocks[1].operations[0].destination_register == 0, "ADD destination register");
+    require(function.blocks[1].operations[0].source_register == 1, "ADD source register");
+    require(function.blocks[1].operations[0].immediate == 1, "ADD immediate");
+    require(function.blocks[2].operations[0].opcode == ir::Opcode::Return, "RET lowering");
     std::cout << "All tests passed.\n";
 }

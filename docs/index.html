@@ -20,16 +20,17 @@
     </section>
     <section id="technology" class="section"><p class="eyebrow">THE FOUNDATION</p><h2>Small pieces. Clear boundaries.</h2><div class="cards">
       <article><b>01 / RECOMPILER</b><h3>AArch64 analysis</h3><p>Instruction decoding, guest addresses and an early control-flow graph for supported code paths.</p></article>
-      <article><b>02 / RUNTIME</b><h3>Guest environment</h3><p>Separate contracts for memory, IPC and runtime lifecycle, designed to keep host details out of guest logic.</p></article>
+      <article><b>02 / INTERMEDIATE REPRESENTATION</b><h3>Typed IR lowering</h3><p>Decoded instructions become explicit operations with register operands, immediates and control-flow destinations.</p></article>
       <article><b>03 / HOST SYSTEMS</b><h3>Desktop backends</h3><p>Planned platform, input, audio and graphics layers with Windows and Linux in mind.</p></article>
     </div></section>
     <section id="roadmap" class="section roadmap"><p class="eyebrow">DEVELOPMENT ROADMAP</p><h2>Built in stages.</h2><ol>
       <li class="done"><span>01</span><div><h3>Project foundation</h3><p>CMake, cross-platform CI, binary image and subsystem contracts.</p></div><em>IN PLACE</em></li>
       <li class="done"><span>02</span><div><h3>Decoder + control flow</h3><p>Initial AArch64 instruction subset and basic-block graph construction.</p></div><em>IN PLACE</em></li>
-      <li><span>03</span><div><h3>Intermediate representation</h3><p>Lower decoded instructions into typed, testable IR operations.</p></div><em>NEXT</em></li>
-      <li><span>04</span><div><h3>Runtime and host backends</h3><p>Memory model, service stubs, windowing, input, audio and graphics.</p></div><em>PLANNED</em></li>
+      <li class="done"><span>03</span><div><h3>Intermediate representation</h3><p>First typed lowering pass with explicit unsupported-instruction reporting.</p></div><em>IN PLACE</em></li>
+      <li><span>04</span><div><h3>IR execution and runtime</h3><p>Verifier, register model, guest memory and a deterministic interpreter.</p></div><em>NEXT</em></li>
+      <li><span>05</span><div><h3>Desktop backends</h3><p>Windowing, input, audio and graphics integration.</p></div><em>PLANNED</em></li>
     </ol></section>
-    <section class="notice"><strong>Research build — not a playable game.</strong><p>No game files, console keys, copyrighted assets or proprietary system components are distributed. The project does not bypass console security or DRM. A legally supplied input image is not enough on its own: executable formats, relocations, services and graphics still need substantial independent implementation.</p></section>
+    <section class="notice"><strong>Research build — not a playable game.</strong><p>No game files, console keys, copyrighted assets or proprietary system components are distributed. The project does not bypass console security or DRM. The current IR is an analysis format, not a native code generator or game runtime.</p></section>
   </main>
   <footer><span>SUPER ODYSSEY PC RECOMP</span><span>Independent project · Open development</span></footer>
 </body></html>

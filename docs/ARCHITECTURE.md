@@ -5,12 +5,23 @@ The project separates guest-code analysis from host platform services. The core 
 ## Implemented pipeline
 
 1. **Binary image** — loads bytes and provides bounded little-endian 32-bit reads.
-2. **AArch64 decoder** — recognizes a growing, explicit subset of integer and control-flow instructions.
+2. **AArch64 decoder** — recognizes an explicit subset of integer and control-flow instructions.
 3. **Linear analyzer** — decodes aligned instruction words and assigns guest addresses.
 4. **Control-flow builder** — identifies leaders, splits the instruction stream into basic blocks, and links direct branch targets and fallthrough paths.
-5. **IR foundation** — typed operation, value, block and function structures are ready for a later lowering pass.
+5. **IR lowering** — maps supported decoded instructions into typed IR operations while retaining guest addresses, register operands, immediate values, widths and condition codes.
 
-Supported decoder families currently include NOP, RET, B/BL, B.cond, CBZ/CBNZ, BR/BLR, ADD/SUB immediate, ADR/ADRP, MOVZ/MOVK and unsigned-immediate integer LDR/STR.
+## IR lowering semantics
+
+- ADD/SUB immediate retain source and destination registers and apply the encoded optional 12-bit shift to the immediate.
+- ADR resolves its PC-relative offset to an absolute guest address.
+- ADRP resolves its page-relative offset against the current instruction's 4 KiB-aligned page.
+- MOVZ/MOVK retain the shifted 16-bit immediate and destination register. MOVK remains a distinct operation because it preserves other destination-register bits.
+- LDR/STR unsigned-offset operations retain the base register, data register and byte offset.
+- Direct B/BL and conditional branch operations carry absolute guest destinations.
+- BR/BLR retain the target register.
+- Unknown instructions become IR Unknown operations and increment a per-function unsupported count.
+
+This is a semantic IR representation, not yet an executable interpreter or native code generator. In particular, register state, flags, memory faults, calling conventions and precise CPU side effects are not executed yet.
 
 ## Control-flow graph rules
 
@@ -38,8 +49,8 @@ These are still interface contracts. Concrete OS, graphics, audio, input and ker
 
 ## Next engineering stages
 
-1. Add decoder coverage for common load/store addressing modes, logical operations, shifts and conditional selects.
-2. Introduce typed IR lowering for supported instructions.
+1. Expand decoder coverage and add precise flag/condition semantics.
+2. Add an IR verifier and deterministic interpreter for the supported subset.
 3. Add function discovery and relocation/symbol metadata.
 4. Implement a small deterministic guest-memory/runtime test harness.
 5. Add concrete desktop platform, input, audio and graphics backends behind the existing interfaces.
