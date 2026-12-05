@@ -102,13 +102,13 @@ ExecutionResult Interpreter::run(const Function& function, runtime::GuestMemory&
                     if (width != 8 && width != 16 && width != 32 && width != 64)
                         return fail("Invalid load width in IR");
                     write_register(result.state, rd,
-                        read_memory(memory, read_register(result.state, rn) +
+                        read_memory(memory, (rn == 31 ? result.state.stack_pointer : read_register(result.state, rn)) +
                                     static_cast<std::uint64_t>(op.immediate), width), 64);
                     break;
                 case Opcode::Store:
                     if (width != 8 && width != 16 && width != 32 && width != 64)
                         return fail("Invalid store width in IR");
-                    write_memory(memory, read_register(result.state, rn) +
+                    write_memory(memory, (rn == 31 ? result.state.stack_pointer : read_register(result.state, rn)) +
                                  static_cast<std::uint64_t>(op.immediate), width,
                                  read_register(result.state, rd));
                     break;
